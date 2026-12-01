@@ -8,7 +8,7 @@
     <div class="py-12" x-data="deviceSearch()">
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
-                
+
                 @if ($errors->any())
                     <div class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative text-sm">
                         <strong class="font-bold">Terjadi kesalahan!</strong>
@@ -27,19 +27,19 @@
                     <div class="mb-6 p-4 bg-gray-50 border rounded-lg relative">
                         <label class="block text-sm font-bold text-gray-700 mb-1">Pilih dari Master Data Perangkat (Opsional)</label>
                         <p class="text-xs text-gray-500 mb-2">Ketik nama perangkat atau lokasi untuk mengisi otomatis spesifikasi di bawah:</p>
-                        
-                        <input type="text" 
-                               x-model="search" 
-                               @focus="open = true" 
-                               @click.away="open = false" 
-                               placeholder="🔍 Cari perangkat / station..." 
+
+                        <input type="text"
+                               x-model="search"
+                               @focus="open = true"
+                               @click.away="open = false"
+                               placeholder="🔍 Cari perangkat / station..."
                                class="w-full border-gray-300 rounded-md shadow-sm text-sm">
 
                         <!-- Dropdown Hasil Pencarian -->
-                        <div x-show="open && filteredDevices.length > 0" 
+                        <div x-show="open && filteredDevices.length > 0"
                              class="absolute z-10 left-4 right-4 mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto">
                             <template x-for="device in filteredDevices" :key="device.id">
-                                <div @click="selectDevice(device)" 
+                                <div @click="selectDevice(device)"
                                      class="p-2 hover:bg-blue-50 cursor-pointer border-b border-gray-100 text-sm">
                                     <div class="font-bold text-gray-800" x-text="device.nama_perangkat"></div>
                                     <div class="text-xs text-gray-500">
@@ -88,19 +88,19 @@
                     <div class="mb-4 p-4 bg-gray-50 border rounded-lg relative">
                         <label class="block text-sm font-bold text-gray-700 mb-1">Pilih dari Master Data Electromotor (Opsional)</label>
                         <p class="text-xs text-gray-500 mb-2">Ketik merk, type, power, atau serial number untuk mengisi otomatis spesifikasi electromotor di bawah:</p>
-                        
-                        <input type="text" 
-                               x-model="motorSearch" 
-                               @focus="openMotor = true" 
-                               @click.away="openMotor = false" 
-                               placeholder="🔍 Cari merk / type / power / serial electromotor..." 
+
+                        <input type="text"
+                               x-model="motorSearch"
+                               @focus="openMotor = true"
+                               @click.away="openMotor = false"
+                               placeholder="🔍 Cari merk / type / power / serial electromotor..."
                                class="w-full border-gray-300 rounded-md shadow-sm text-sm">
 
                         <!-- Dropdown Hasil Pencarian Electromotor -->
-                        <div x-show="openMotor && filteredMotors.length > 0" 
+                        <div x-show="openMotor && filteredMotors.length > 0"
                              class="absolute z-10 left-4 right-4 mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto">
                             <template x-for="motor in filteredMotors" :key="motor.id">
-                                <div @click="selectMotor(motor)" 
+                                <div @click="selectMotor(motor)"
                                      class="p-2 hover:bg-blue-50 cursor-pointer border-b border-gray-100 text-sm">
                                     <div class="font-bold text-gray-800" x-text="motor.merk_motor"></div>
                                     <div class="text-xs text-gray-500">
@@ -133,35 +133,87 @@
                     <!-- UPLOAD FOTO UNIT KESELURUHAN -->
                     <div class="mb-4 mt-6">
                         <label class="block text-sm font-medium text-gray-700">Foto Unit Keseluruhan</label>
-                        <input type="file" name="unit_image" class="w-full border border-gray-300 rounded-md p-2 text-sm bg-white">
+                        <input type="file" name="unit_image" accept="image/*" class="w-full border border-gray-300 rounded-md p-2 text-sm bg-white">
                     </div>
 
-                    <!-- KONDISI VISUAL & REKOMENDASI (TEMUAN 1 & 2) -->
-                    <h4 class="font-bold text-gray-700 border-b pb-1 mb-2 mt-6">VISUAL CONDITION & RECOMMENDATION</h4>
+                    <!-- KONDISI VISUAL & REKOMENDASI -->
+                    <div class="flex items-center justify-between border-b pb-1 mb-3 mt-6">
+                        <h4 class="font-bold text-gray-700">VISUAL CONDITION & RECOMMENDATION</h4>
+                        <button type="button"
+                                @click="addFinding()"
+                                class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-xs font-bold transition">
+                            + Tambah Temuan (> 1)
+                        </button>
+                    </div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                         <!-- Temuan 1 -->
                         <div class="p-4 bg-gray-50 border rounded-lg">
-                            <label class="block text-sm font-bold text-gray-700 mb-1">Judul Temuan 1</label>
-                            <input type="text" name="finding_title_1" class="w-full border-gray-300 rounded-md shadow-sm text-sm mb-2" placeholder="Contoh: Oil Leakage on Output Seal">
-                            
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-sm font-bold text-gray-700">Judul Temuan 1</label>
+                                <span class="text-[11px] text-gray-400">Temuan 1</span>
+                            </div>
+                            <input type="text" name="finding_title_1" value="{{ old('finding_title_1') }}" class="w-full border-gray-300 rounded-md shadow-sm text-sm mb-2" placeholder="Contoh: Oil Leakage on Output Seal">
+
                             <label class="block text-sm font-medium text-gray-700 mb-1">Foto Temuan 1</label>
-                            <input type="file" name="finding_image_1" class="w-full border border-gray-300 rounded-md p-1 text-xs bg-white mb-2">
-                            
+                            <input type="file" name="finding_image_1" accept="image/*" class="w-full border border-gray-300 rounded-md p-1 text-xs bg-white mb-2">
+
                             <label class="block text-sm font-medium text-gray-700 mb-1">Rekomendasi 1</label>
-                            <textarea name="recommendation_1" rows="2" class="w-full border-gray-300 rounded-md shadow-sm text-sm" placeholder="Saran perbaikan..."></textarea>
+                            <textarea name="recommendation_1" rows="2" class="w-full border-gray-300 rounded-md shadow-sm text-sm" placeholder="Saran perbaikan...">{{ old('recommendation_1') }}</textarea>
                         </div>
 
                         <!-- Temuan 2 -->
-                        <div class="p-4 bg-gray-50 border rounded-lg">
-                            <label class="block text-sm font-bold text-gray-700 mb-1">Judul Temuan 2</label>
-                            <input type="text" name="finding_title_2" class="w-full border-gray-300 rounded-md shadow-sm text-sm mb-2" placeholder="Contoh: Abnormal Vibration">
-                            
+                        <div class="p-4 bg-gray-50 border rounded-lg" x-show="showFinding2 || extraFindings.length > 0">
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-sm font-bold text-gray-700">Judul Temuan 2</label>
+                                <button type="button"
+                                        x-show="extraFindings.length === 0"
+                                        @click="showFinding2 = false"
+                                        class="text-xs text-red-600 hover:text-red-800 font-semibold">
+                                    Hapus
+                                </button>
+                            </div>
+                            <input type="text" name="finding_title_2" value="{{ old('finding_title_2') }}" class="w-full border-gray-300 rounded-md shadow-sm text-sm mb-2" placeholder="Contoh: Abnormal Vibration">
+
                             <label class="block text-sm font-medium text-gray-700 mb-1">Foto Temuan 2</label>
-                            <input type="file" name="finding_image_2" class="w-full border border-gray-300 rounded-md p-1 text-xs bg-white mb-2">
-                            
+                            <input type="file" name="finding_image_2" accept="image/*" class="w-full border border-gray-300 rounded-md p-1 text-xs bg-white mb-2">
+
                             <label class="block text-sm font-medium text-gray-700 mb-1">Rekomendasi 2</label>
-                            <textarea name="recommendation_2" rows="2" class="w-full border-gray-300 rounded-md shadow-sm text-sm" placeholder="Saran perbaikan..."></textarea>
+                            <textarea name="recommendation_2" rows="2" class="w-full border-gray-300 rounded-md shadow-sm text-sm" placeholder="Saran perbaikan...">{{ old('recommendation_2') }}</textarea>
                         </div>
+
+                        <!-- Temuan Tambahan Dinamis (> 2) -->
+                        <template x-for="(item, index) in extraFindings" :key="item.uid">
+                            <div class="p-4 bg-blue-50/40 border border-blue-200 rounded-lg">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="block text-sm font-bold text-gray-800" x-text="'Judul Temuan ' + (index + 3)"></label>
+                                    <button type="button"
+                                            @click="removeFinding(index)"
+                                            class="text-xs text-red-600 hover:text-red-800 font-semibold">
+                                        Hapus
+                                    </button>
+                                </div>
+
+                                <input type="text"
+                                       :name="'extra_findings[' + index + '][title]'"
+                                       x-model="item.title"
+                                       class="w-full border-gray-300 rounded-md shadow-sm text-sm mb-2"
+                                       placeholder="Judul temuan tambahan...">
+
+                                <label class="block text-sm font-medium text-gray-700 mb-1" x-text="'Foto Temuan ' + (index + 3)"></label>
+                                <input type="file"
+                                       :name="'extra_findings[' + index + '][image]'"
+                                       accept="image/*"
+                                       class="w-full border border-gray-300 rounded-md p-1 text-xs bg-white mb-2">
+
+                                <label class="block text-sm font-medium text-gray-700 mb-1" x-text="'Rekomendasi ' + (index + 3)"></label>
+                                <textarea :name="'extra_findings[' + index + '][recommendation]'"
+                                          x-model="item.recommendation"
+                                          rows="2"
+                                          class="w-full border-gray-300 rounded-md shadow-sm text-sm"
+                                          placeholder="Saran perbaikan..."></textarea>
+                            </div>
+                        </template>
                     </div>
 
                     <!-- SIGNATURE / PENANDATANGAN -->
@@ -200,6 +252,8 @@
                 motorSearch: '',
                 openMotor: false,
                 electromotors: @json($electromotors ?? []),
+                showFinding2: false,
+                extraFindings: [],
                 form: {
                     application: '',
                     accessories: '',
@@ -211,6 +265,20 @@
                     type_motor: '',
                     power_kw: '',
                     serial_motor: ''
+                },
+                addFinding() {
+                    if (!this.showFinding2) {
+                        this.showFinding2 = true;
+                        return;
+                    }
+                    this.extraFindings.push({
+                        uid: Date.now() + Math.random(),
+                        title: '',
+                        recommendation: ''
+                    });
+                },
+                removeFinding(index) {
+                    this.extraFindings.splice(index, 1);
                 },
                 get filteredDevices() {
                     if (this.search === '') {
@@ -243,7 +311,7 @@
                     this.form.type_motor = device.type_motor || '';
                     this.form.power_kw = device.power_kw || '';
                     this.form.serial_motor = device.serial_motor || '';
-                    
+
                     this.search = (device.nama_perangkat || '') + (device.lokasi ? ' - ' + device.lokasi : '');
                     this.open = false;
                 },

@@ -10,7 +10,7 @@
                     + Tambah Visual Report
                 </a>
                 <a href="{{ route('reports.visual.print', $report->id) }}" target="_blank" class="px-4 py-2 bg-green-700 text-white rounded-lg text-sm font-bold hover:bg-green-800 shadow flex items-center gap-1">
-                    🖨️ Cetak / Print Visual Report
+                    🖨️ Cetak / Print Visual 
                 </a>
             </div>
         </div>

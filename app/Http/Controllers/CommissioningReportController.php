@@ -22,12 +22,12 @@ class CommissioningReportController extends Controller
             if ($user->company_id) {
                 $query->where('company_id', $user->company_id);
             } else {
-                $query->whereRaw('1 = 0'); 
+                $query->whereRaw('1 = 0');
             }
         }
 
-        $search      = $request->input('search');
-        $tanggalDari = $request->input('tanggal_dari');
+        $search        = $request->input('search');
+        $tanggalDari   = $request->input('tanggal_dari');
         $tanggalSampai = $request->input('tanggal_sampai');
 
         $reports = $query->when($search, function ($q, $search) {
@@ -57,7 +57,7 @@ class CommissioningReportController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'company_id'       => 'required|exists:companies,id',
+            'company_id'      => 'required|exists:companies,id',
             'judul_laporan'   => 'required|string|max:255',
             'tanggal_mulai'   => 'required|date',
             'tanggal_selesai' => 'required|date',
@@ -90,7 +90,7 @@ class CommissioningReportController extends Controller
         return view('reports.create_visual', compact('report', 'devices', 'electromotors'));
     }
 
-    // Simpan Data Visual Report & Upload Foto (3 Foto Total)
+    // Simpan Data Visual Report & Upload Foto
     public function storeVisual(Request $request, $report_id)
     {
         $data = $request->all();
@@ -117,6 +117,29 @@ class CommissioningReportController extends Controller
             $data['finding_image_2'] = $request->file('finding_image_2')->store('visual_reports', 'public');
         }
 
+        // 4. Temuan Tambahan (> 2)
+        $extraFindings = [];
+        if ($request->has('extra_findings') && is_array($request->input('extra_findings'))) {
+            foreach ($request->input('extra_findings') as $index => $finding) {
+                $imagePath = null;
+                if ($request->hasFile("extra_findings.{$index}.image")) {
+                    $imagePath = $request->file("extra_findings.{$index}.image")->store('visual_reports', 'public');
+                }
+
+                $title = $finding['title'] ?? null;
+                $recommendation = $finding['recommendation'] ?? null;
+
+                if ($title || $recommendation || $imagePath) {
+                    $extraFindings[] = [
+                        'title'          => $title,
+                        'recommendation' => $recommendation,
+                        'image'          => $imagePath,
+                    ];
+                }
+            }
+        }
+        $data['extra_findings'] = !empty($extraFindings) ? $extraFindings : null;
+
         VisualReport::create($data);
 
         return redirect()->route('reports.visual.index', $report_id)->with('success', 'Visual Report berhasil ditambahkan!');
@@ -131,7 +154,7 @@ class CommissioningReportController extends Controller
     public function createItem($report_id)
     {
         $report = CommissioningReport::findOrFail($report_id);
-        $devices = Device::all(); 
+        $devices = Device::all();
         return view('reports.create_item', compact('report', 'devices'));
     }
 
@@ -155,8 +178,8 @@ class CommissioningReportController extends Controller
 
     public function printByFilter(Request $request)
     {
-        $search      = $request->input('search');
-        $tanggalDari = $request->input('tanggal_dari');
+        $search        = $request->input('search');
+        $tanggalDari   = $request->input('tanggal_dari');
         $tanggalSampai = $request->input('tanggal_sampai');
 
         $reports = CommissioningReport::with(['company', 'items'])
@@ -188,8 +211,8 @@ class CommissioningReportController extends Controller
     {
         $report = CommissioningReport::findOrFail($report_id);
         $item = ReportItem::where('commissioning_report_id', $report_id)->findOrFail($item_id);
-        $devices = Device::all(); 
-        
+        $devices = Device::all();
+
         return view('reports.items.edit', compact('report', 'item', 'devices'));
     }
 
@@ -203,7 +226,7 @@ class CommissioningReportController extends Controller
         ]);
 
         $item = ReportItem::where('commissioning_report_id', $report_id)->findOrFail($item_id);
-        
+
         $data = $request->all();
         $data['station_description'] = $request->deskripsi . ' - ' . $request->station;
 
@@ -220,30 +243,30 @@ class CommissioningReportController extends Controller
         return redirect()->route('reports.item.index', $report_id)->with('success', 'Baris inspeksi berhasil dihapus!');
     }
 
-        public function indexVisual(Request $request, $report_id)
-{
-    $report = CommissioningReport::with('company')->findOrFail($report_id);
-    
-    $search = $request->input('search');
+    public function indexVisual(Request $request, $report_id)
+    {
+        $report = CommissioningReport::with('company')->findOrFail($report_id);
 
-    $visualReports = $visualReports = VisualReport::where('commissioning_report_id', $report_id)
-        ->when($search, function ($query, $search) {
-            return $query->where('application', 'like', "%{$search}%")
-                         ->orWhere('merk_gearbox', 'like', "%{$search}%")
-                         ->orWhere('serial_gearbox', 'like', "%{$search}%")
-                         ->orWhere('merk_motor', 'like', "%{$search}%");
-        })
-        ->get();
+        $search = $request->input('search');
 
-    return view('reports.visuals.index', compact('report', 'visualReports', 'search'));
-}
+        $visualReports = VisualReport::where('commissioning_report_id', $report_id)
+            ->when($search, function ($query, $search) {
+                return $query->where('application', 'like', "%{$search}%")
+                             ->orWhere('merk_gearbox', 'like', "%{$search}%")
+                             ->orWhere('serial_gearbox', 'like', "%{$search}%")
+                             ->orWhere('merk_motor', 'like', "%{$search}%");
+            })
+            ->get();
+
+        return view('reports.visuals.index', compact('report', 'visualReports', 'search'));
+    }
 
     public function editVisual($report_id, $visual_id)
     {
         $report = CommissioningReport::findOrFail($report_id);
         $visual = VisualReport::where('commissioning_report_id', $report_id)->findOrFail($visual_id);
         $devices = Device::all();
-        
+
         return view('reports.visuals.edit', compact('report', 'visual', 'devices'));
     }
 
@@ -260,6 +283,30 @@ class CommissioningReportController extends Controller
         }
         if ($request->hasFile('finding_image_2')) {
             $data['finding_image_2'] = $request->file('finding_image_2')->store('visual_reports', 'public');
+        }
+
+        if ($request->has('extra_findings') && is_array($request->input('extra_findings'))) {
+            $existingExtra = is_array($visual->extra_findings) ? $visual->extra_findings : [];
+            $extraFindings = [];
+
+            foreach ($request->input('extra_findings') as $index => $finding) {
+                $imagePath = $existingExtra[$index]['image'] ?? null;
+                if ($request->hasFile("extra_findings.{$index}.image")) {
+                    $imagePath = $request->file("extra_findings.{$index}.image")->store('visual_reports', 'public');
+                }
+
+                $title = $finding['title'] ?? null;
+                $recommendation = $finding['recommendation'] ?? null;
+
+                if ($title || $recommendation || $imagePath) {
+                    $extraFindings[] = [
+                        'title'          => $title,
+                        'recommendation' => $recommendation,
+                        'image'          => $imagePath,
+                    ];
+                }
+            }
+            $data['extra_findings'] = !empty($extraFindings) ? $extraFindings : null;
         }
 
         $visual->update($data);
@@ -283,8 +330,8 @@ class CommissioningReportController extends Controller
 
     public function printVisualByFilter(Request $request)
     {
-        $search      = $request->input('search');
-        $tanggalDari = $request->input('tanggal_dari');
+        $search        = $request->input('search');
+        $tanggalDari   = $request->input('tanggal_dari');
         $tanggalSampai = $request->input('tanggal_sampai');
 
         $reports = CommissioningReport::with(['company', 'visualReports'])
@@ -304,7 +351,7 @@ class CommissioningReportController extends Controller
             ->latest()
             ->get();
 
-        return view('reports.create_visual', compact('reports', 'tanggalDari', 'tanggalSampai', 'search'));
+        return view('reports.print_visual_filter', compact('reports', 'tanggalDari', 'tanggalSampai', 'search'));
     }
 
     public function printVisualReport($report_id)

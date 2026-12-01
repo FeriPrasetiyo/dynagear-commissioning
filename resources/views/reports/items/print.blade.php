@@ -23,7 +23,7 @@
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
             border-radius: 8px;
         }
-        
+
         /* Tombol Navigasi Layar */
         .no-print {
             display: flex;
@@ -64,6 +64,12 @@
             align-items: center;
             gap: 15px;
         }
+        .logo-img {
+            max-height: 55px;
+            max-width: 120px;
+            width: auto;
+            object-fit: contain;
+        }
         .logo-box {
             width: 55px;
             height: 55px;
@@ -91,7 +97,7 @@
             margin: 0;
             font-weight: 500;
         }
-        
+
         .report-meta {
             text-align: right;
         }
@@ -155,7 +161,7 @@
         table.data-table tbody tr:nth-child(even) {
             background-color: #f8fafc;
         }
-        
+
         .text-left { text-align: left !important; }
         .font-semibold { font-weight: 600; }
         .font-mono { font-family: 'Courier New', Courier, monospace; font-size: 10px; }
@@ -164,9 +170,9 @@
         /* PENGATURAN CETAK / PRINT UKURAN A4 LANDSCAPE */
         @media print {
             .no-print { display: none !important; }
-            body { 
-                padding: 0 !important; 
-                background: #fff !important; 
+            body {
+                padding: 0 !important;
+                background: #fff !important;
             }
             .page-container {
                 max-width: 100% !important;
@@ -175,23 +181,29 @@
                 box-shadow: none !important;
                 border-radius: 0 !important;
             }
-            .summary-card { 
-                background: #f8fafc !important; 
-                -webkit-print-color-adjust: exact; 
+            .summary-card {
+                background: #f8fafc !important;
+                -webkit-print-color-adjust: exact;
             }
-            table.data-table th { 
-                background-color: #1e3a8a !important; 
-                color: #fff !important; 
-                -webkit-print-color-adjust: exact; 
+            table.data-table th {
+                background-color: #1e3a8a !important;
+                color: #fff !important;
+                -webkit-print-color-adjust: exact;
             }
-            @page { 
-                size: A4 landscape; 
-                margin: 10mm; 
+            @page {
+                size: A4 landscape;
+                margin: 10mm;
             }
         }
     </style>
 </head>
 <body onload="window.print()">
+
+    @php
+        $logoUrl = file_exists(public_path('images/logo-dynagear.png'))
+            ? asset('images/logo-dynagear.png')
+            : null;
+    @endphp
 
     <!-- Tombol Navigasi (Hilang Saat Diprint) -->
     <div class="no-print">
@@ -203,11 +215,15 @@
         <!-- KOP / HEADER LAPORAN PT. DYNA GEAR PANDU SURABAYA -->
         <div class="report-header">
             <div class="brand-section">
-                <div class="logo-box">
-                    DGP
-                </div>
+                @if($logoUrl)
+                    <img src="{{ $logoUrl }}" alt="Logo PT. Dyna Gear Pandu Surabaya" class="logo-img">
+                @else
+                    <div class="logo-box">
+                        DGP
+                    </div>
+                @endif
                 <div class="company-info">
-                    <h1>PT. DYNA GEAR PANDU SURABAYA</h1>
+                    <h1>PT. DYNAGEAR PANDU SURABAYA</h1>
                     <p>Industrial Gearbox Specialists, Commissioning & Quality Inspection</p>
                 </div>
             </div>
