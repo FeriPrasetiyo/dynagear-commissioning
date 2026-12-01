@@ -61,6 +61,41 @@
                         </thead>
                         <tbody>
                             @forelse ($visualReports as $visual)
+                                @php
+                                    $allFindings = [];
+                                    $counter = 1;
+
+                                    if (!empty($visual->finding_title_1) || !empty($visual->recommendation_1) || !empty($visual->finding_image_1)) {
+                                        $allFindings[] = [
+                                            'no' => $counter++,
+                                            'title' => $visual->finding_title_1 ?: 'Temuan Visual 1',
+                                            'recommendation' => $visual->recommendation_1 ?? '-',
+                                        ];
+                                    }
+
+                                    if (!empty($visual->finding_title_2) || !empty($visual->recommendation_2) || !empty($visual->finding_image_2)) {
+                                        $allFindings[] = [
+                                            'no' => $counter++,
+                                            'title' => $visual->finding_title_2 ?: 'Temuan Visual 2',
+                                            'recommendation' => $visual->recommendation_2 ?? '-',
+                                        ];
+                                    }
+
+                                    $extraFindings = is_array($visual->extra_findings) ? $visual->extra_findings : [];
+                                    foreach ($extraFindings as $extra) {
+                                        $title = $extra['title'] ?? null;
+                                        $rec = $extra['recommendation'] ?? null;
+                                        $img = $extra['image'] ?? null;
+
+                                        if ($title || $rec || $img) {
+                                            $allFindings[] = [
+                                                'no' => $counter++,
+                                                'title' => $title ?: 'Temuan Visual ' . ($counter - 1),
+                                                'recommendation' => $rec ?? '-',
+                                            ];
+                                        }
+                                    }
+                                @endphp
                                 <tr class="hover:bg-gray-50 align-top">
                                     <td class="border p-2">
                                         <div class="font-bold text-blue-900">{{ $visual->application ?? '-' }}</div>
@@ -79,12 +114,17 @@
                                         <div><span class="font-semibold">SN:</span> <span class="font-mono">{{ $visual->serial_motor ?? '-' }}</span></div>
                                     </td>
                                     <td class="border p-2">
-                                        <div class="mb-1"><span class="font-bold text-gray-700">1.</span> {{ $visual->finding_title_1 ?? '-' }}</div>
-                                        <div class="text-gray-500 text-[10px] mb-2">Rec: {{ Str::limit($visual->recommendation_1, 50) }}</div>
-                                        @if($visual->finding_title_2)
-                                            <div class="mb-1"><span class="font-bold text-gray-700">2.</span> {{ $visual->finding_title_2 }}</div>
-                                            <div class="text-gray-500 text-[10px]">Rec: {{ Str::limit($visual->recommendation_2, 50) }}</div>
-                                        @endif
+                                        @forelse ($allFindings as $finding)
+                                            <div class="mb-1">
+                                                <span class="font-bold text-gray-700">{{ $finding['no'] }}.</span> {{ $finding['title'] }}
+                                            </div>
+                                            <div class="text-gray-500 text-[10px] {{ !$loop->last ? 'mb-2' : '' }}">
+                                                Rec: {{ Str::limit($finding['recommendation'], 50) }}
+                                            </div>
+                                        @empty
+                                            <div class="mb-1"><span class="font-bold text-gray-700">1.</span> -</div>
+                                            <div class="text-gray-500 text-[10px]">Rec: -</div>
+                                        @endforelse
                                     </td>
                                     <td class="border p-2 text-center align-middle">
                                         @if($visual->unit_image)
